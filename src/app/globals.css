@@ -1,0 +1,117 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Backgrounds */
+  --bg-void: #030712;
+  --bg-primary: #0a0f1e;
+  --bg-surface: #111827;
+  --bg-elevated: #1e293b;
+  --bg-overlay: rgba(3, 7, 18, 0.85);
+
+  /* Borders */
+  --border-subtle: #1e293b;
+  --border-active: #3b82f6;
+  --border-critical: #ef4444;
+
+  /* Text */
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --text-inverse: #030712;
+
+  /* Severity Scale */
+  --severity-critical: #ef4444;
+  --severity-high: #f97316;
+  --severity-moderate: #eab308;
+  --severity-low: #22c55e;
+  --severity-info: #3b82f6;
+
+  /* Accent */
+  --accent-primary: #3b82f6;
+  --accent-cyan: #06b6d4;
+  --accent-pulse: #8b5cf6;
+
+  /* Glow Effects */
+  --glow-critical: 0 0 24px rgba(239, 68, 68, 0.25);
+  --glow-active: 0 0 20px rgba(59, 130, 246, 0.2);
+  --glow-ai: 0 0 20px rgba(139, 92, 246, 0.25);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--bg-void);
+  color: var(--text-primary);
+  font-family: 'Inter', system-ui, sans-serif;
+  overflow: hidden;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-surface);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--bg-elevated);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Pulse animation for critical markers */
+@keyframes pulse-critical {
+  0%, 100% {
+    opacity: 0.8;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.4;
+    transform: scale(1.2);
+  }
+}
+
+.animate-pulse-critical {
+  animation: pulse-critical 2s ease-in-out infinite;
+}
+
+/* AI processing pulse */
+@keyframes pulse-ai {
+  0%, 100% {
+    opacity: 1;
+    box-shadow: 0 0 20px rgba(139, 92, 246, 0.25);
+  }
+  50% {
+    opacity: 0.7;
+    box-shadow: 0 0 30px rgba(139, 92, 246, 0.5);
+  }
+}
+
+.animate-pulse-ai {
+  animation: pulse-ai 1.5s ease-in-out infinite;
+}
+
+/* Glass morphism */
+.glass {
+  backdrop-filter: blur(12px);
+  background: var(--bg-overlay);
+}
+body { background: #030712 !important; color: #f1f5f9 !important; }
+* { border-color: #1e293b !important; }
+button { border-radius: 8px !important; cursor: pointer !important; }
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #0a0f1e; }
+::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+
