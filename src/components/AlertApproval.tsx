@@ -10,6 +10,8 @@ interface AlertApprovalProps {
   onCancel: () => void;
 }
 
+type DispatchResult = { success: boolean; detail: string };
+
 export function AlertApproval({ alertDraft, eventTitle, onDispatch, onCancel }: AlertApprovalProps) {
   const [message, setMessage] = useState(alertDraft);
   const [channels, setChannels] = useState<AlertChannel[]>(['voice', 'sms', 'email']);
@@ -41,7 +43,7 @@ export function AlertApproval({ alertDraft, eventTitle, onDispatch, onCancel }: 
     await onDispatch(message, channels);
 
     // Simulate dispatch results for UI feedback
-    const results: Record<AlertChannel, { success: boolean; detail: string }> = {} as any;
+    const results: Partial<Record<AlertChannel, DispatchResult>> = {};
     
     for (const channel of channels) {
       await new Promise((resolve) => setTimeout(resolve, 500));
@@ -72,7 +74,7 @@ export function AlertApproval({ alertDraft, eventTitle, onDispatch, onCancel }: 
             </h2>
           </div>
           <p className="text-sm text-[#94a3b8]">
-            Review this AI-drafted alert before it is dispatched to emergency channels.
+            Review this AI-drafted alert for {eventTitle} before it is dispatched to emergency channels.
           </p>
         </div>
 

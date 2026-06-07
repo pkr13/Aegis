@@ -6,6 +6,8 @@ interface AudioBriefingProps {
   audioData: string;
 }
 
+const waveformHeights = [22, 30, 18, 36, 26, 40, 24, 34, 20, 38, 28, 32, 18, 36, 24, 40, 26, 34, 22, 30];
+
 export function AudioBriefing({ audioData }: AudioBriefingProps) {
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -50,7 +52,7 @@ export function AudioBriefing({ audioData }: AudioBriefingProps) {
               className="w-1 rounded-full transition-all"
               style={{
                 height: isPlaying 
-                  ? `${20 + Math.random() * 20}px` 
+                  ? `${waveformHeights[i]}px` 
                   : '8px',
                 background: 'var(--accent-cyan)',
                 opacity: isPlaying ? 1 : 0.5,

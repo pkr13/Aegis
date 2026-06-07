@@ -35,8 +35,11 @@ export function HazardMap({ hazards, selectedEvent, onSelectEvent }: HazardMapPr
   const mapRef = useRef<mapboxgl.Map | null>(null);
   const isMapLoadedRef = useRef(false);
   const hazardsRef = useRef(hazards);
+  const onSelectEventRef = useRef(onSelectEvent);
 
-  hazardsRef.current = hazards;
+  useEffect(() => {
+    onSelectEventRef.current = onSelectEvent;
+  }, [onSelectEvent]);
 
   useEffect(() => {
     if (!mapContainer.current) return;
@@ -102,7 +105,7 @@ export function HazardMap({ hazards, selectedEvent, onSelectEvent }: HazardMapPr
         const hazard = hazardsRef.current.find((event) => event.id === hazardId);
         if (!hazard) return;
 
-        onSelectEvent(hazard);
+        onSelectEventRef.current(hazard);
         map.flyTo({
           center: hazard.coordinates,
           zoom: 6,
@@ -123,9 +126,11 @@ export function HazardMap({ hazards, selectedEvent, onSelectEvent }: HazardMapPr
       isMapLoadedRef.current = false;
       map.remove();
     };
-  }, [onSelectEvent]);
+  }, []);
 
   useEffect(() => {
+    hazardsRef.current = hazards;
+
     const map = mapRef.current;
     if (!map || !isMapLoadedRef.current) return;
 

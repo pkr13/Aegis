@@ -5,6 +5,10 @@ export interface AlertDispatchResult {
   detail: string;
 }
 
+interface EmailSendResult {
+  id?: string;
+}
+
 export async function dispatchVoiceCall(message: string): Promise<AlertDispatchResult> {
   try {
     const twilio = (await import('twilio')).default;
@@ -80,11 +84,11 @@ export async function dispatchEmail(message: string, eventTitle: string): Promis
         <hr style="border-color: #1e293b;" />
         <p style="color: #94a3b8; font-size: 12px;">This alert was reviewed and authorized by a human operator via the AEGIS Command Center.</p>
       </div>`,
-    });
+    }) as EmailSendResult;
 
     return {
       success: true,
-      detail: `Email sent: ${(result as any).id || 'Success'}`,
+      detail: `Email sent: ${result.id || 'Success'}`,
     };
   } catch (error) {
     console.error('Error dispatching email:', error);
@@ -102,7 +106,7 @@ export async function dispatchAlert(
   eventTitle: string
 ): Promise<Alert> {
   const alertId = `alert-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
-  const results: Record<AlertChannel, AlertDispatchResult> = {} as any;
+  const results: Partial<Record<AlertChannel, AlertDispatchResult>> = {};
 
   // Dispatch to each channel in parallel
   const dispatchPromises = channels.map(async (channel) => {
@@ -132,7 +136,8 @@ export async function dispatchAlert(
 
   await Promise.all(dispatchPromises);
 
-  const allSuccess = Object.values(results).every((r) => r.success);
+  const alertResults = results as Record<AlertChannel, AlertDispatchResult>;
+  const allSuccess = Object.values(alertResults).every((r) => r.success);
 
   return {
     id: alertId,
@@ -143,6 +148,6 @@ export async function dispatchAlert(
     approvedBy: 'Human Operator',
     approvedAt: new Date().toISOString(),
     sentAt: new Date().toISOString(),
-    results: results as Record<AlertChannel, { success: boolean; detail: string }>,
+    results: alertResults,
   };
 }

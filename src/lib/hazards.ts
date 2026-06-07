@@ -1,16 +1,55 @@
 import { HazardEvent, SeverityLevel, HazardType } from './types';
 
-// Helper function to calculate distance between coordinates
-function coordinatesWithinDistance(
-  coords1: [number, number],
-  coords2: [number, number],
-  threshold: number = 0.1
-): boolean {
-  const [lng1, lat1] = coords1;
-  const [lng2, lat2] = coords2;
-  const lngDiff = Math.abs(lng1 - lng2);
-  const latDiff = Math.abs(lat1 - lat2);
-  return lngDiff < threshold && latDiff < threshold;
+interface USGSFeature {
+  id: string;
+  geometry: {
+    coordinates: [number, number, number?];
+  };
+  properties: {
+    mag: number;
+    place?: string;
+    time: number | string;
+    url?: string;
+  };
+}
+
+interface EONETEvent {
+  id: string;
+  title?: string;
+  categories?: { id?: string }[];
+  geometry?: {
+    coordinates: unknown;
+    magnitudeValue?: number;
+    date?: string;
+  }[];
+  link?: string;
+  description?: string;
+}
+
+interface NWSFeature {
+  properties: {
+    id?: string;
+    severity?: string;
+    event?: string;
+    areaDesc?: string;
+    onset?: string;
+    description?: string;
+    headline?: string;
+  };
+  geometry?: {
+    type?: string;
+    coordinates?: unknown;
+  } | null;
+}
+
+function isLngLat(value: unknown): value is [number, number] {
+  return Array.isArray(value) &&
+    typeof value[0] === 'number' &&
+    typeof value[1] === 'number';
+}
+
+function isLinearRing(value: unknown): value is [number, number][] {
+  return Array.isArray(value) && value.every(isLngLat);
 }
 
 // Helper to determine severity from magnitude
@@ -47,9 +86,10 @@ async function fetchUSGSEarthquakes(): Promise<HazardEvent[]> {
       'https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&limit=50&minmagnitude=2.5&orderby=time',
       { cache: 'no-store' }
     );
-    const data = await response.json();
+    const data = await response.json() as { features: USGSFeature[] };
+    if (!Array.isArray(data.features)) return [];
     
-    return data.features.map((feature: any) => {
+    return data.features.map((feature) => {
       const coords = feature.geometry.coordinates as [number, number, number]; // [lng, lat, depth]
       const mag = feature.properties.mag;
       const severity = getSeverityFromMagnitude(mag, 'earthquake');
@@ -63,7 +103,7 @@ async function fetchUSGSEarthquakes(): Promise<HazardEvent[]> {
         magnitude: mag,
         magnitudeUnit: 'Mw',
         location: feature.properties.place || 'Unknown location',
-        timestamp: feature.properties.time,
+        timestamp: new Date(feature.properties.time).toISOString(),
         source: 'usgs',
         sourceUrl: feature.properties.url,
         details: `Depth: ${coords[2]?.toFixed(1) || 'Unknown'} km`,
@@ -82,7 +122,8 @@ async function fetchEONETEvents(): Promise<HazardEvent[]> {
       'https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=50',
       { cache: 'no-store' }
     );
-    const data = await response.json();
+    const data = await response.json() as { events?: EONETEvent[] };
+    if (!Array.isArray(data.events)) return [];
     
     const events: HazardEvent[] = [];
     
@@ -99,9 +140,10 @@ async function fetchEONETEvents(): Promise<HazardEvent[]> {
       else if (categoryId === 'floods') type = 'flood';
       
       // Get the most recent geometry
-      if (!event.geometry || event.geometry.length === 0) continue;
+      if (!Array.isArray(event.geometry) || event.geometry.length === 0) continue;
       const latestGeometry = event.geometry[event.geometry.length - 1];
-      const coords = latestGeometry.coordinates as [number, number]; // [lng, lat]
+      const coords = latestGeometry.coordinates; // [lng, lat]
+      if (!isLngLat(coords)) continue;
       
       // Determine severity based on type and magnitude value if available
       let severity: SeverityLevel = 'info';
@@ -111,11 +153,11 @@ async function fetchEONETEvents(): Promise<HazardEvent[]> {
       if (type === 'wildfire' && latestGeometry.magnitudeValue !== undefined) {
         magnitude = latestGeometry.magnitudeValue;
         magnitudeUnit = 'acres';
-        severity = getSeverityFromWildfire(magnitude!);
+        severity = getSeverityFromWildfire(magnitude);
       } else if (type === 'storm' && latestGeometry.magnitudeValue !== undefined) {
         magnitude = latestGeometry.magnitudeValue;
         magnitudeUnit = 'knots';
-        severity = getSeverityFromStorm(magnitude!);
+        severity = getSeverityFromStorm(magnitude);
       } else if (type === 'volcano') {
         severity = 'high'; // Volcanoes are inherently high severity
       }
@@ -128,7 +170,7 @@ async function fetchEONETEvents(): Promise<HazardEvent[]> {
         coordinates: [coords[0], coords[1]],
         magnitude,
         magnitudeUnit,
-        location: event.geometry[0]?.coordinates?.[1] ? 
+        location: isLngLat(event.geometry[0]?.coordinates) ?
           `${coords[1].toFixed(4)}°N, ${coords[0].toFixed(4)}°W` : 'Unknown location',
         timestamp: latestGeometry.date || new Date().toISOString(),
         source: 'eonet',
@@ -156,7 +198,8 @@ async function fetchNWSAlerts(): Promise<HazardEvent[]> {
         },
       }
     );
-    const data = await response.json();
+    const data = await response.json() as { features?: NWSFeature[] };
+    if (!Array.isArray(data.features)) return [];
     
     const events: HazardEvent[] = [];
     
@@ -174,15 +217,16 @@ async function fetchNWSAlerts(): Promise<HazardEvent[]> {
         // For polygon, calculate centroid
         const geom = feature.geometry;
         if (geom.type === 'Polygon') {
-          const coordsArray = geom.coordinates[0];
+          const coordsArray = Array.isArray(geom.coordinates) ? geom.coordinates[0] : null;
+          if (!isLinearRing(coordsArray)) continue;
           let sumLng = 0, sumLat = 0;
           for (const c of coordsArray) {
             sumLng += c[0];
             sumLat += c[1];
           }
           coords = [sumLng / coordsArray.length, sumLat / coordsArray.length];
-        } else if (geom.type === 'Point') {
-          coords = geom.coordinates as [number, number];
+        } else if (geom.type === 'Point' && isLngLat(geom.coordinates)) {
+          coords = geom.coordinates;
         }
       }
       

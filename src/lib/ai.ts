@@ -5,6 +5,11 @@ const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
 const SYSTEM_PROMPT = `You are AEGIS, an AI emergency analysis system. You analyze natural hazard events and produce structured threat assessments for human emergency managers. Be precise, factual, and actionable. Never speculate beyond the data. Your analysis helps humans decide whether to issue emergency alerts.`;
 
+type ParsedThreatAnalysis = Pick<
+  ThreatAnalysis,
+  'summary' | 'severityRationale' | 'estimatedImpact' | 'recommendedActions' | 'alertDraft'
+>;
+
 export async function analyzeThreat(event: HazardEvent): Promise<ThreatAnalysis> {
   const userPrompt = `Analyze this hazard event:
 
@@ -46,19 +51,19 @@ Respond with ONLY the JSON object, no markdown, no code fences.`;
     }
 
     // Parse the JSON response
-    let analysis: any;
+    let analysis: Partial<ParsedThreatAnalysis>;
     try {
       // Remove any markdown code fences if present
       const cleanContent = content.replace(/```json\n?|\n?```/g, '').trim();
-      analysis = JSON.parse(cleanContent);
+      analysis = JSON.parse(cleanContent) as Partial<ParsedThreatAnalysis>;
     } catch (parseError) {
       console.error('Failed to parse Groq response:', parseError);
       throw new Error('Failed to parse AI response');
     }
 
     // Validate the response structure
-    if (!analysis.summary || !analysis.severityRationale || !analysis.estimatedImpact || 
-        !analysis.recommendedActions || !analysis.alertDraft) {
+    if (!analysis.summary || !analysis.severityRationale || !analysis.estimatedImpact ||
+        !Array.isArray(analysis.recommendedActions) || !analysis.alertDraft) {
       throw new Error('Invalid AI response structure');
     }
 

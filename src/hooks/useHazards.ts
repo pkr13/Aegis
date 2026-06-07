@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { HazardEvent, SeverityLevel } from '@/lib/types';
 
 const severityRank: Record<SeverityLevel, number> = {
@@ -25,13 +25,15 @@ export function useHazards() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchHazards = async () => {
+  const fetchHazards = useCallback(async () => {
     try {
-      setError(null);
       const response = await fetch('/api/hazards');
+      setError(null);
+
       if (!response.ok) {
         throw new Error('Failed to fetch hazards');
       }
+
       const data = await response.json();
       setHazards(sortHazards(data));
     } catch (err) {
@@ -40,16 +42,23 @@ export function useHazards() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchHazards();
+    const initialFetch = window.setTimeout(() => {
+      void fetchHazards();
+    }, 0);
 
     // Poll every 30 seconds
-    const interval = setInterval(fetchHazards, 30000);
+    const interval = setInterval(() => {
+      void fetchHazards();
+    }, 30000);
 
-    return () => clearInterval(interval);
-  }, []);
+    return () => {
+      window.clearTimeout(initialFetch);
+      clearInterval(interval);
+    };
+  }, [fetchHazards]);
 
   return { hazards, loading, error, refetch: fetchHazards };
 }
