@@ -33,12 +33,11 @@ export function AudioBriefing({ audioData }: AudioBriefingProps) {
   };
 
   return (
-    <div className="mt-4 p-3 rounded-lg" style={{ background: 'var(--bg-elevated)', border: '1px solid var(--border-subtle)' }}>
+    <div className="mt-4 p-3 rounded-lg bg-[#1e293b] border border-[#334155]">
       <div className="flex items-center gap-3">
         <button
           onClick={togglePlay}
-          className="w-10 h-10 rounded-full flex items-center justify-center transition-all hover:opacity-90"
-          style={{ background: 'var(--accent-primary)', color: 'var(--text-inverse)' }}
+          className="w-10 h-10 rounded-lg font-medium transition-colors bg-blue-600 hover:bg-blue-500 text-white flex items-center justify-center"
         >
           {isPlaying ? '⏸' : '▶'}
         </button>
@@ -60,7 +59,7 @@ export function AudioBriefing({ audioData }: AudioBriefingProps) {
           ))}
         </div>
 
-        <span className="text-xs font-mono" style={{ color: 'var(--text-muted)' }}>
+        <span className="text-xs font-mono text-[#64748b]">
           AEGIS Briefing
         </span>
       </div>

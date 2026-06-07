@@ -42,15 +42,12 @@ export function ThreatPanel({
   const isHighSeverity = selectedEvent.severity === 'critical' || selectedEvent.severity === 'high';
 
   return (
-    <div className="w-96 flex flex-col h-full" style={{ 
-      background: 'var(--bg-surface)', 
-      borderLeft: '1px solid var(--border-subtle)' 
-    }}>
+    <div className="bg-[#0f172a] w-96 border-l border-[#1e293b] p-5 overflow-y-auto flex flex-col h-full">
       {/* Header */}
-      <div className="p-4 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
+      <div className="pb-4 border-b border-[#1e293b]">
         <div className="flex items-center justify-between mb-2">
-          <h2 className="text-xs uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>
-            Threat Analysis
+          <h2 className="text-[10px] uppercase tracking-[0.2em] text-[#64748b]">
+            THREAT ANALYSIS
           </h2>
           {analysis && (
             <span className="flex items-center gap-1 text-xs" style={{ color: 'var(--severity-critical)' }}>
@@ -62,16 +59,16 @@ export function ThreatPanel({
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-4">
+      <div className="flex-1 pt-5">
         {/* Event Info */}
         <div className="mb-6">
           <div className="flex items-center gap-2 mb-2">
             <span className="text-2xl">{typeIcon}</span>
             <div>
-              <div className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
+              <div className="text-sm font-medium text-[#f1f5f9]">
                 {selectedEvent.title}
               </div>
-              <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+              <div className="text-xs text-[#94a3b8]">
                 {selectedEvent.location}
               </div>
             </div>
@@ -86,11 +83,7 @@ export function ThreatPanel({
         {!analysis && !isAnalyzing && (
           <button
             onClick={onAnalyze}
-            className="w-full py-3 px-4 rounded-lg font-medium transition-all hover:opacity-90"
-            style={{
-              background: 'var(--accent-primary)',
-              color: 'var(--text-inverse)',
-            }}
+            className="rounded-lg font-medium transition-colors bg-blue-600 hover:bg-blue-500 text-white px-4 py-2.5 w-full"
           >
             🔍 Analyze Threat
           </button>
@@ -114,42 +107,42 @@ export function ThreatPanel({
           <div className="space-y-4">
             {/* Summary */}
             <div>
-              <h3 className="text-xs uppercase tracking-wider mb-2" style={{ color: 'var(--text-muted)' }}>
+              <h3 className="text-xs uppercase tracking-wider mb-2 text-[#64748b]">
                 Summary
               </h3>
-              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              <p className="text-sm leading-relaxed text-[#94a3b8]">
                 {analysis.summary}
               </p>
             </div>
 
             {/* Severity Rationale */}
             <div>
-              <h3 className="text-xs uppercase tracking-wider mb-2" style={{ color: 'var(--text-muted)' }}>
+              <h3 className="text-xs uppercase tracking-wider mb-2 text-[#64748b]">
                 Severity Rationale
               </h3>
-              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              <p className="text-sm leading-relaxed text-[#94a3b8]">
                 {analysis.severityRationale}
               </p>
             </div>
 
             {/* Estimated Impact */}
             <div>
-              <h3 className="text-xs uppercase tracking-wider mb-2" style={{ color: 'var(--text-muted)' }}>
+              <h3 className="text-xs uppercase tracking-wider mb-2 text-[#64748b]">
                 Estimated Impact
               </h3>
-              <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              <p className="text-sm leading-relaxed text-[#94a3b8]">
                 {analysis.estimatedImpact}
               </p>
             </div>
 
             {/* Recommended Actions */}
             <div>
-              <h3 className="text-xs uppercase tracking-wider mb-2" style={{ color: 'var(--text-muted)' }}>
+              <h3 className="text-xs uppercase tracking-wider mb-2 text-[#64748b]">
                 Recommended Actions
               </h3>
               <ul className="space-y-1">
                 {analysis.recommendedActions.map((action, index) => (
-                  <li key={index} className="text-sm flex items-start gap-2" style={{ color: 'var(--text-secondary)' }}>
+                  <li key={index} className="text-sm flex items-start gap-2 text-[#94a3b8]">
                     <span style={{ color: 'var(--accent-cyan)' }}>•</span>
                     <span>{action}</span>
                   </li>
@@ -161,12 +154,7 @@ export function ThreatPanel({
             {isHighSeverity && (
               <button
                 onClick={onAuthorizeAlert}
-                className="w-full py-4 px-4 rounded-lg font-bold text-lg transition-all hover:opacity-90 flex items-center justify-center gap-2"
-                style={{
-                  background: 'var(--severity-critical)',
-                  color: 'var(--text-inverse)',
-                  boxShadow: 'var(--glow-critical)',
-                }}
+                className="rounded-lg font-medium transition-colors bg-red-600 hover:bg-red-500 text-white px-4 py-3 w-full text-base flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(239,68,68,0.25)]"
               >
                 🚨 AUTHORIZE ALERT
               </button>
@@ -176,12 +164,7 @@ export function ThreatPanel({
             <button
               onClick={onGenerateAudio}
               disabled={isGeneratingAudio}
-              className="w-full py-3 px-4 rounded-lg font-medium transition-all hover:opacity-90 disabled:opacity-50"
-              style={{
-                background: 'var(--bg-elevated)',
-                color: 'var(--text-primary)',
-                border: '1px solid var(--border-subtle)',
-              }}
+              className="rounded-lg font-medium transition-colors bg-[#1e293b] hover:bg-[#334155] text-[#94a3b8] px-4 py-3 w-full disabled:opacity-50"
             >
               {isGeneratingAudio ? '🔊 Generating...' : '🔊 Generate Audio Briefing'}
             </button>

@@ -17,12 +17,11 @@ const severityColors: Record<SeverityLevel, string> = {
 
 export function SeverityBadge({ severity, size = 'md' }: SeverityBadgeProps) {
   const color = severityColors[severity];
-  const dotSize = size === 'sm' ? 'h-1.5 w-1.5' : 'h-2 w-2';
   const textSize = size === 'sm' ? 'text-[10px]' : 'text-xs';
 
   return (
     <span className="inline-flex items-center gap-1.5">
-      <span className={`${dotSize} rounded-full`} style={{ backgroundColor: color }} />
+      <span className="h-2 w-2 rounded-full inline-block" style={{ backgroundColor: color }} />
       <span className={`${textSize} uppercase tracking-wider font-medium`} style={{ color }}>
         {severity}
       </span>

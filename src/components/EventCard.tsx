@@ -39,35 +39,34 @@ export function EventCard({ event, isSelected, onSelect }: EventCardProps) {
   return (
     <div
       onClick={() => onSelect(event)}
-      className="p-3 cursor-pointer border-b hover:bg-[var(--bg-elevated)] transition-colors"
+      className="border-b border-[#1e293b] px-4 py-3 hover:bg-[#1e293b]/50 cursor-pointer transition-colors"
       style={{
-        borderColor: 'var(--border-subtle)',
         borderLeft: isSelected ? `3px solid var(--severity-${event.severity})` : '3px solid transparent',
-        background: isSelected ? 'var(--bg-elevated)' : 'transparent',
+        background: isSelected ? 'rgba(30, 41, 59, 0.7)' : 'transparent',
       }}
     >
       {/* Header: Severity, Type Icon, Type */}
       <div className="flex items-center gap-2 mb-1">
         <SeverityBadge severity={event.severity} size="sm" />
         <span className="text-sm">{typeIcon}</span>
-        <span className="text-xs uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+        <span className="text-xs uppercase tracking-wider text-[#94a3b8]">
           {event.type}
         </span>
       </div>
 
       {/* Title */}
-      <div className="text-sm font-medium mb-1 line-clamp-2" style={{ color: 'var(--text-primary)' }}>
+      <div className="text-sm font-medium mb-1 line-clamp-2 text-[#f1f5f9]">
         {event.title}
       </div>
 
       {/* Location */}
-      <div className="text-xs mb-1 flex items-center gap-1" style={{ color: 'var(--text-secondary)' }}>
+      <div className="text-xs mb-1 flex items-center gap-1 text-[#94a3b8]">
         <span>📍</span>
         <span className="truncate">{event.location}</span>
       </div>
 
       {/* Footer: Magnitude and Time */}
-      <div className="text-xs font-mono flex items-center gap-2" style={{ color: 'var(--text-muted)' }}>
+      <div className="text-xs font-mono flex items-center gap-2 text-[#64748b]">
         {event.magnitude !== undefined && (
           <span>Mag {event.magnitude.toFixed(1)}</span>
         )}

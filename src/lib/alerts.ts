@@ -13,7 +13,7 @@ export async function dispatchVoiceCall(message: string): Promise<AlertDispatchR
     const call = await client.calls.create({
       to: process.env.TWILIO_TO_NUMBER!,
       from: process.env.TWILIO_PHONE_NUMBER!,
-      twiml: `<Response><Say voice="alice">AEGIS Emergency Alert. ${message}. This message was authorized by a human operator. Stay safe.</Say></Response>`,
+      twiml: `<Response><Say voice="alice">AEGIS Emergency Alert. ${message}. This alert was authorized by a human operator. Stay safe.</Say></Response>`,
     });
 
     return {

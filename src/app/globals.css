@@ -46,8 +46,8 @@
 }
 
 body {
-  background: var(--bg-void);
-  color: var(--text-primary);
+  background: #030712;
+  color: #f1f5f9;
   font-family: 'Inter', system-ui, sans-serif;
   overflow: hidden;
 }
@@ -55,15 +55,14 @@ body {
 /* Custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
-  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-surface);
+  background: #030712;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--bg-elevated);
+  background: #334155;
   border-radius: 3px;
 }
 
@@ -108,10 +107,23 @@ body {
   backdrop-filter: blur(12px);
   background: var(--bg-overlay);
 }
-body { background: #030712 !important; color: #f1f5f9 !important; }
-* { border-color: #1e293b !important; }
-button { border-radius: 8px !important; cursor: pointer !important; }
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: #0a0f1e; }
-::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
 
+button,
+textarea,
+input,
+select {
+  color-scheme: dark;
+}
+
+button {
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.mapboxgl-ctrl,
+.mapboxgl-ctrl-attrib,
+.mapboxgl-popup-content {
+  background: #0f172a !important;
+  color: #f1f5f9 !important;
+  border-color: #1e293b !important;
+}

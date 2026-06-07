@@ -23,25 +23,23 @@ function formatTimestamp(timestamp: string): string {
 export function AlertHistory({ alerts, isExpanded, onToggle }: AlertHistoryProps) {
   return (
     <div
-      className="border-t"
+      className="border-t border-[#1e293b] bg-[#0f172a]"
       style={{
-        background: 'var(--bg-surface)',
-        borderColor: 'var(--border-subtle)',
         height: isExpanded ? '128px' : '40px',
         transition: 'height 0.3s ease',
       }}
     >
       {/* Header */}
       <div
-        className="h-10 flex items-center justify-between px-4 cursor-pointer hover:bg-[var(--bg-elevated)]"
+        className="h-10 flex items-center justify-between px-4 cursor-pointer hover:bg-[#1e293b]/50"
         onClick={onToggle}
-        style={{ borderBottom: isExpanded ? '1px solid var(--border-subtle)' : 'none' }}
+        style={{ borderBottom: isExpanded ? '1px solid #1e293b' : 'none' }}
       >
         <div className="flex items-center gap-2">
-          <span className="text-xs uppercase tracking-widest" style={{ color: 'var(--text-muted)' }}>
+          <span className="text-[10px] uppercase tracking-[0.2em] text-[#64748b]">
             ALERT LOG
           </span>
-          <span className="font-mono text-xs" style={{ color: 'var(--text-secondary)' }}>
+          <span className="font-mono text-xs text-[#94a3b8]">
             {alerts.length}
           </span>
         </div>
@@ -55,27 +53,25 @@ export function AlertHistory({ alerts, isExpanded, onToggle }: AlertHistoryProps
         <div className="p-3 overflow-x-auto">
           <div className="flex gap-3" style={{ minWidth: 'max-content' }}>
             {alerts.length === 0 ? (
-              <div className="text-sm" style={{ color: 'var(--text-muted)' }}>
+              <div className="text-sm text-[#64748b]">
                 No alerts dispatched yet
               </div>
             ) : (
               alerts.map((alert) => (
                 <div
                   key={alert.id}
-                  className="p-3 rounded-lg border"
+                  className="p-3 rounded-lg border border-[#334155] bg-[#1e293b]"
                   style={{
-                    background: 'var(--bg-elevated)',
-                    borderColor: 'var(--border-subtle)',
                     minWidth: '200px',
                   }}
                 >
                   {/* Timestamp */}
-                  <div className="font-mono text-xs mb-1" style={{ color: 'var(--text-muted)' }}>
+                  <div className="font-mono text-xs mb-1 text-[#64748b]">
                     {formatTimestamp(alert.sentAt || alert.approvedAt || new Date().toISOString())}
                   </div>
 
                   {/* Event Title */}
-                  <div className="text-sm font-medium mb-2 truncate" style={{ color: 'var(--text-primary)' }}>
+                  <div className="text-sm font-medium mb-2 truncate text-[#f1f5f9]">
                     {alert.message}
                   </div>
 

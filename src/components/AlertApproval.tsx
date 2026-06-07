@@ -59,53 +59,42 @@ export function AlertApproval({ alertDraft, eventTitle, onDispatch, onCancel }: 
   const allSuccess = channels.every((c) => dispatchResults[c]?.success);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center glass">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/85 backdrop-blur-sm">
       <div
-        className="max-w-[560px] w-full rounded-lg p-6"
-        style={{
-          background: 'var(--bg-surface)',
-          border: '1px solid var(--border-critical)',
-          boxShadow: 'var(--glow-critical)',
-        }}
+        className="bg-[#111827] border border-red-500/20 rounded-xl p-6 max-w-lg mx-auto shadow-[0_0_40px_rgba(239,68,68,0.1)] w-full"
       >
         {/* Header */}
-        <div className="mb-6 pb-4 border-b" style={{ borderColor: 'var(--border-critical)' }}>
+        <div className="mb-6 pb-4 border-b border-red-500/20">
           <div className="flex items-center gap-2 mb-2">
             <span className="text-2xl">⚠️</span>
             <h2 className="text-lg font-bold" style={{ color: 'var(--severity-critical)' }}>
               HUMAN AUTHORIZATION REQUIRED
             </h2>
           </div>
-          <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+          <p className="text-sm text-[#94a3b8]">
             Review this AI-drafted alert before it is dispatched to emergency channels.
           </p>
         </div>
 
         {/* Alert Message */}
         <div className="mb-6">
-          <label className="block text-xs uppercase tracking-wider mb-2" style={{ color: 'var(--text-muted)' }}>
+          <label className="block text-xs uppercase tracking-wider mb-2 text-[#64748b]">
             Alert Message
           </label>
           <textarea
             value={message}
             onChange={(e) => setMessage(e.target.value)}
-            className="w-full p-3 rounded-lg text-sm resize-none"
-            style={{
-              background: 'var(--bg-elevated)',
-              border: '1px solid var(--border-subtle)',
-              color: 'var(--text-primary)',
-              minHeight: '80px',
-            }}
+            className="w-full p-3 rounded-lg text-sm resize-none bg-[#1e293b] border border-[#334155] text-[#f1f5f9] min-h-20"
             maxLength={160}
           />
-          <div className="text-right text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
+          <div className="text-right text-xs mt-1 font-mono text-[#64748b]">
             {message.length}/160
           </div>
         </div>
 
         {/* Dispatch Channels */}
         <div className="mb-6">
-          <label className="block text-xs uppercase tracking-wider mb-3" style={{ color: 'var(--text-muted)' }}>
+          <label className="block text-xs uppercase tracking-wider mb-3 text-[#64748b]">
             Dispatch Channels
           </label>
           <div className="space-y-2">
@@ -123,7 +112,7 @@ export function AlertApproval({ alertDraft, eventTitle, onDispatch, onCancel }: 
                     className="w-4 h-4 rounded"
                     style={{ accentColor: 'var(--accent-primary)' }}
                   />
-                  <span className="text-sm" style={{ color: 'var(--text-secondary)' }}>
+                  <span className="text-sm text-[#94a3b8]">
                     {icon} {label}
                   </span>
                 </label>
@@ -143,7 +132,7 @@ export function AlertApproval({ alertDraft, eventTitle, onDispatch, onCancel }: 
         {allComplete && (
           <div className="mb-6 p-3 rounded-lg" style={{ 
             background: allSuccess ? 'var(--severity-low)' : 'var(--severity-critical)',
-            color: 'var(--text-inverse)'
+            color: '#ffffff'
           }}>
             <div className="text-sm font-medium">
               {allSuccess ? 'Alert dispatched successfully' : 'Alert partially dispatched'}
@@ -159,23 +148,14 @@ export function AlertApproval({ alertDraft, eventTitle, onDispatch, onCancel }: 
           <button
             onClick={onCancel}
             disabled={isDispatching}
-            className="flex-1 py-3 px-4 rounded-lg font-medium transition-all hover:opacity-90 disabled:opacity-50"
-            style={{
-              background: 'var(--bg-elevated)',
-              color: 'var(--text-primary)',
-              border: '1px solid var(--border-subtle)',
-            }}
+            className="flex-1 rounded-lg font-medium transition-colors bg-[#1e293b] hover:bg-[#334155] text-[#94a3b8] px-4 py-3 disabled:opacity-50"
           >
             Cancel
           </button>
           <button
             onClick={handleDispatch}
             disabled={isDispatching || channels.length === 0 || allComplete}
-            className="flex-1 py-3 px-4 rounded-lg font-bold transition-all hover:opacity-90 disabled:opacity-50 flex items-center justify-center gap-2"
-            style={{
-              background: allComplete ? 'var(--severity-low)' : 'var(--severity-low)',
-              color: 'var(--text-inverse)',
-            }}
+            className="flex-1 rounded-lg font-medium transition-colors bg-red-600 hover:bg-red-500 text-white px-4 py-3 w-full text-base disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {isDispatching ? (
               <>
@@ -191,7 +171,7 @@ export function AlertApproval({ alertDraft, eventTitle, onDispatch, onCancel }: 
         </div>
 
         {/* Disclaimer */}
-        <div className="mt-4 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
+        <div className="mt-4 text-center text-xs text-[#64748b]">
           By authorizing, you confirm this alert has been reviewed by a human operator.
         </div>
       </div>

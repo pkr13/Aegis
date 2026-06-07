@@ -28,17 +28,14 @@ export function StatusBar({ hazards, systemStatus }: StatusBarProps) {
   ).length;
 
   return (
-    <div className="h-14 flex items-center justify-between px-4 border-b" style={{ 
-      background: 'var(--bg-surface)', 
-      borderColor: 'var(--border-subtle)' 
-    }}>
+    <div className="bg-[#0f172a]/90 backdrop-blur-xl border-b border-[#1e293b] h-14 flex items-center justify-between px-4">
       {/* Left: Logo and subtitle */}
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2">
-          <span className="text-xl font-bold tracking-[0.15em]" style={{ color: 'var(--accent-cyan)' }}>
+          <span className="text-cyan-400 font-bold tracking-[0.2em] text-sm uppercase">
             AEGIS
           </span>
-          <span className="text-xs hidden sm:block" style={{ color: 'var(--text-muted)' }}>
+          <span className="text-xs hidden sm:block text-[#64748b]">
             AI Emergency Guardian Intelligence System
           </span>
         </div>
@@ -47,14 +44,14 @@ export function StatusBar({ hazards, systemStatus }: StatusBarProps) {
       {/* Right: Clock, threats, system status */}
       <div className="flex items-center gap-6">
         {/* Clock */}
-        <div className="font-mono text-sm" style={{ color: 'var(--text-secondary)' }}>
+        <div className="font-mono text-sm text-[#94a3b8]">
           {time}
         </div>
 
         {/* Active threats */}
         <div className="flex items-center gap-2">
           <span className="h-2 w-2 rounded-full" style={{ backgroundColor: 'var(--severity-critical)' }} />
-          <span className="font-mono text-sm" style={{ color: 'var(--text-secondary)' }}>
+          <span className="font-mono text-sm text-[#94a3b8]">
             {activeThreats} Active Threats
           </span>
         </div>
@@ -65,7 +62,7 @@ export function StatusBar({ hazards, systemStatus }: StatusBarProps) {
             className="h-2 w-2 rounded-full" 
             style={{ backgroundColor: systemStatus === 'operational' ? 'var(--severity-low)' : 'var(--severity-moderate)' }} 
           />
-          <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+          <span className="text-xs text-[#64748b]">
             {systemStatus === 'operational' ? 'All Systems Operational' : 'Degraded'}
           </span>
         </div>

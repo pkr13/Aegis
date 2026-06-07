@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import mapboxgl from 'mapbox-gl';
 import 'mapbox-gl/dist/mapbox-gl.css';
-import { HazardEvent, HazardType } from '@/lib/types';
+import { HazardEvent } from '@/lib/types';
 
 interface HazardMapProps {
   hazards: HazardEvent[];
@@ -11,27 +11,32 @@ interface HazardMapProps {
   onSelectEvent: (event: HazardEvent) => void;
 }
 
-const typeIcons: Record<HazardType, string> = {
-  earthquake: '🌍',
-  wildfire: '🔥',
-  storm: '🌀',
-  volcano: '🌋',
-  flood: '🌊',
-  other: '⚠️',
-};
-
-const severityColors: Record<string, string> = {
-  critical: '#ef4444',
-  high: '#f97316',
-  moderate: '#eab308',
-  low: '#22c55e',
-  info: '#3b82f6',
-};
+function createHazardFeatureCollection(hazards: HazardEvent[]) {
+  return {
+    type: 'FeatureCollection' as const,
+    features: hazards.map((hazard) => ({
+      type: 'Feature' as const,
+      geometry: {
+        type: 'Point' as const,
+        coordinates: hazard.coordinates,
+      },
+      properties: {
+        id: hazard.id,
+        title: hazard.title,
+        severity: hazard.severity,
+        magnitude: hazard.magnitude ?? 2.5,
+      },
+    })),
+  };
+}
 
 export function HazardMap({ hazards, selectedEvent, onSelectEvent }: HazardMapProps) {
   const mapContainer = useRef<HTMLDivElement>(null);
   const mapRef = useRef<mapboxgl.Map | null>(null);
-  const markersRef = useRef<mapboxgl.Marker[]>([]);
+  const isMapLoadedRef = useRef(false);
+  const hazardsRef = useRef(hazards);
+
+  hazardsRef.current = hazards;
 
   useEffect(() => {
     if (!mapContainer.current) return;
@@ -49,48 +54,54 @@ export function HazardMap({ hazards, selectedEvent, onSelectEvent }: HazardMapPr
 
     mapRef.current = map;
 
-    return () => {
-      map.remove();
-    };
-  }, []);
+    map.on('load', () => {
+      isMapLoadedRef.current = true;
 
-  useEffect(() => {
-    const map = mapRef.current;
-    if (!map) return;
+      map.addSource('hazards', {
+        type: 'geojson',
+        data: createHazardFeatureCollection(hazardsRef.current),
+      });
 
-    // Remove existing markers
-    markersRef.current.forEach((marker) => marker.remove());
-    markersRef.current = [];
+      map.addLayer({
+        id: 'hazard-circles',
+        type: 'circle',
+        source: 'hazards',
+        paint: {
+          'circle-radius': [
+            'interpolate',
+            ['linear'],
+            ['get', 'magnitude'],
+            2.5,
+            6,
+            5,
+            12,
+            7,
+            20,
+          ],
+          'circle-color': [
+            'match',
+            ['get', 'severity'],
+            'critical',
+            '#ef4444',
+            'high',
+            '#f97316',
+            'moderate',
+            '#eab308',
+            'low',
+            '#22c55e',
+            '#3b82f6',
+          ],
+          'circle-opacity': 0.85,
+          'circle-stroke-width': 2,
+          'circle-stroke-color': 'rgba(255,255,255,0.3)',
+        },
+      });
 
-    // Add new markers
-    hazards.forEach((hazard) => {
-      const color = severityColors[hazard.severity];
-      const icon = typeIcons[hazard.type] || '⚠️';
-      const isSelected = selectedEvent?.id === hazard.id;
+      map.on('click', 'hazard-circles', (e) => {
+        const hazardId = e.features?.[0]?.properties?.id;
+        const hazard = hazardsRef.current.find((event) => event.id === hazardId);
+        if (!hazard) return;
 
-      // Create custom marker element
-      const el = document.createElement('div');
-      el.className = 'marker';
-      el.style.cssText = `
-        width: ${isSelected ? '32px' : '24px'};
-        height: ${isSelected ? '32px' : '24px'};
-        background: ${color};
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: ${isSelected ? '16px' : '12px'};
-        cursor: pointer;
-        border: 2px solid rgba(255, 255, 255, 0.3);
-        box-shadow: 0 0 ${hazard.severity === 'critical' ? '20px' : '10px'} ${color}40;
-        transition: all 0.2s ease;
-        ${hazard.severity === 'critical' ? 'animation: pulse-critical 2s ease-in-out infinite;' : ''}
-      `;
-
-      el.innerHTML = icon;
-
-      // Click handler
-      el.addEventListener('click', () => {
         onSelectEvent(hazard);
         map.flyTo({
           center: hazard.coordinates,
@@ -99,36 +110,28 @@ export function HazardMap({ hazards, selectedEvent, onSelectEvent }: HazardMapPr
         });
       });
 
-      // Hover popup
-      const popup = new mapboxgl.Popup({
-        closeButton: false,
-        closeOnClick: false,
-        offset: 15,
-      }).setHTML(`
-        <div style="
-          background: var(--bg-surface);
-          color: var(--text-primary);
-          padding: 8px 12px;
-          border-radius: 4px;
-          font-size: 12px;
-          border: 1px solid var(--border-subtle);
-        ">
-          <div style="font-weight: 600; margin-bottom: 4px;">${hazard.title}</div>
-          <div style="color: var(--text-secondary);">${hazard.severity.toUpperCase()}</div>
-          ${hazard.magnitude ? `<div style="color: var(--text-muted); font-family: monospace;">Mag ${hazard.magnitude.toFixed(1)}</div>` : ''}
-        </div>
-      `);
+      map.on('mouseenter', 'hazard-circles', () => {
+        map.getCanvas().style.cursor = 'pointer';
+      });
 
-      el.addEventListener('mouseenter', () => popup.addTo(map));
-      el.addEventListener('mouseleave', () => popup.remove());
-
-      const marker = new mapboxgl.Marker(el)
-        .setLngLat(hazard.coordinates)
-        .addTo(map);
-
-      markersRef.current.push(marker);
+      map.on('mouseleave', 'hazard-circles', () => {
+        map.getCanvas().style.cursor = '';
+      });
     });
-  }, [hazards, selectedEvent, onSelectEvent]);
+
+    return () => {
+      isMapLoadedRef.current = false;
+      map.remove();
+    };
+  }, [onSelectEvent]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !isMapLoadedRef.current) return;
+
+    const source = map.getSource('hazards') as mapboxgl.GeoJSONSource | undefined;
+    source?.setData(createHazardFeatureCollection(hazards));
+  }, [hazards]);
 
   useEffect(() => {
     const map = mapRef.current;
@@ -142,7 +145,7 @@ export function HazardMap({ hazards, selectedEvent, onSelectEvent }: HazardMapPr
   }, [selectedEvent]);
 
   return (
-    <div className="flex-1 h-full" style={{ background: 'var(--bg-primary)' }}>
+    <div className="flex-1 h-full bg-[#030712]">
       <div ref={mapContainer} className="w-full h-full" />
     </div>
   );
